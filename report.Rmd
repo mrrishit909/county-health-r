@@ -1,0 +1,67 @@
+---
+title: "What goes with longer lives in US counties"
+subtitle: "County Health Rankings 2025 · 2,992 counties"
+output:
+  html_document:
+    theme: null
+    self_contained: true
+    css: report.css
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+suppressMessages(library(tidyverse))
+fit <- read_csv("results/fit.csv"); ols <- read_csv("results/ols.csv"); mixed <- read_csv("results/mixed.csv")
+moran <- read_csv("results/moran.csv"); missing <- read_csv("results/missing.csv")
+```
+
+Life expectancy across `r scales::comma(fit$n)` counties averages `r round(fit$mean_life_exp, 1)` years with a standard
+deviation of `r round(fit$sd_life_exp, 1)`. Seventeen county factors, all measured together, explain
+`r scales::percent(fit$r2, 0.1)` of that variation; a typical county is predicted within `r round(fit$rmse_years, 1)` years.
+
+## Each factor, holding the others fixed
+
+Coefficients are years of life expectancy per one standard deviation of the factor, with heteroskedasticity-robust
+(HC3) standard errors.
+
+```{r}
+ols |> filter(term != "(Intercept)") |> arrange(desc(abs(estimate))) |>
+  transmute(Factor = term, `Years per SD` = round(estimate, 2), `Robust SE` = round(robust_se, 2), p = signif(p, 2)) |>
+  knitr::kable()
+```
+
+![](charts/01_coefficients.png)
+
+These are associations between counties, not effects on people. "Excessive drinking" comes out positive because
+binge drinking is reported more in wealthier counties; it is a marker of the county, not a health habit to copy.
+
+## How much is the state?
+
+```{r}
+mixed |> mutate(across(where(is.numeric), ~ round(.x, 3))) |> knitr::kable()
+```
+
+States alone hold `r scales::percent(mixed$share_between_states[1], 0.1)` of the variation. After the county factors,
+the between-state variance falls from `r round(mixed$state_variance[1], 2)` to `r round(mixed$state_variance[2], 2)`
+(years squared), but states still differ.
+
+![](charts/02_states.png)
+
+## Where the model misses, in clusters
+
+```{r}
+moran |> mutate(across(where(is.numeric), ~ signif(.x, 3))) |> knitr::kable()
+```
+
+![](charts/03_residual_map.png)
+
+![](charts/04_observed_predicted.png)
+
+## Data notes
+
+County Health Rankings & Roadmaps, 2025 analytic data (v3). A blank primary-care rate with a zero numerator is a county
+with no primary care physicians, so it is coded 0 rather than dropped. Counties still missing a variable:
+
+```{r}
+missing |> filter(counties_missing > 0) |> knitr::kable()
+```

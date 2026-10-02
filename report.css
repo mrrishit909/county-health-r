@@ -1,0 +1,6 @@
+body { max-width: 860px; margin: 40px auto; padding: 0 16px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+       background: #0b0b0b; color: #e8e8e6; line-height: 1.55; }
+h1, h2, h3 { font-weight: 600; } h1.title { font-size: 1.9rem; } .subtitle { color: #8a8a87; font-weight: 400; }
+img { max-width: 100%; height: auto; margin: 12px 0; }
+table { border-collapse: collapse; font-size: .9rem; margin: 12px 0; display: block; overflow-x: auto; }
+th, td { padding: 4px 10px; border-bottom: 1px solid #262626; text-align: left; } th { color: #8a8a87; font-weight: 500; }
